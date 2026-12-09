@@ -1,4 +1,4 @@
-## Avance 1: **Andrea Vásquez**
+# Avance 1: Andrea Vásquez 
 
 **Bootcamp Agentes IA · Skillnest / Banco de Chile · Proyecto integrador Calbuco, Caso D (Reclamos)**
 
@@ -10,13 +10,13 @@ Automatizar la recepción, clasificación y derivación de los reclamos de prove
 
 ## Contenido de la entrega
 
-| Carpeta | Archivo | Qué contiene |
+| **Carpeta** | **Archivo** | **Qué contiene** |
 | --- | --- | --- |
 | `1_analisis/` | [ASIS-Calbuco.png](./1_analisis/ASIS-Calbuco.png) · [TO-BE CALBUCO versión automatizada.png](./1_analisis/TO-BE%20CALBUCO%20versio%CC%81n%20automatizada.png) | Mapas BPMN del proceso actual y del automatizado |
-| `1_analisis/` | [Matriz Priorización-final_Calbuco.xlsx](./1_analisis/Matriz%20Priorizaci%C3%B3n-final_Calbuco.xlsx) | Matriz de priorización, cálculo de ROI y payback, decisión y riesgos |
-| `2_arquitectura/` | [Arquitectura lógica Calbuco.pdf](./2_arquitectura/Arquitectura%20l%C3%B3gica%20Calbuco.pdf) | Diagrama de arquitectura lógica y su descripción |
-| `3_comparacion/` | [Make_vs_n8n.docx](./3_comparacion/Make_vs_n8n.docx) | Comparación Make y n8n con recomendación |
-| `4_workflow/` | [Andrea_Vasquez_WorkflowCalbuco.json](./4_workflow/Andrea_Vasquez_WorkflowCalbuco.json) + 11 capturas | Workflow de Calbuco y evidencias de prueba |
+| `1_analisis/` | [Matriz de priorización en Google Sheets](https://docs.google.com/spreadsheets/d/14O4HzLVtn80Br4fFfA2hsBn-JlOJh1hY/edit?gid=177734308#gid=177734308) | Matriz de priorización, cálculo de ROI y payback, decisión y riesgos |
+| `2_arquitectura/` | [Arquitectura lógica Calbuco.pdf](./2_arquitectura/Arquitectura%20lo%CC%81gica%20Calbuco.pdf) | Diagrama de arquitectura lógica y su descripción |
+| `3_comparacion/` | [`Make_vs_n8n.md`](./3_comparacion/Make_vs_n8n.md) · [Make_vs_n8n.docx](https://github.com/andriu-pruebas/Calbuco/blob/main/avance-1/3_comparacion/Make_vs_n8n.docx) | Comparación Make y n8n con recomendación |
+| `4_workflow/` | [Andrea_Vasquez_WorkflowCalbuco.json](./4_workflow/Andrea_Vasquez_WorkflowCalbuco.json) + 11 capturas | Workflow de Calbuco (sin claves) y evidencias de prueba |
 
 ### 1. Análisis AS-IS y TO-BE
 
@@ -30,7 +30,7 @@ El **TO-BE** muestra el flujo automatizado en n8n: un motor de IA extrae y estru
 
 ### 2. Matriz de priorización
 
-Archivo: [Matriz Priorización-final_Calbuco.xlsx](./1_analisis/Matriz%20Priorizaci%C3%B3n-final_Calbuco.xlsx) · [hoja compartida del grupo en Google Sheets](https://docs.google.com/spreadsheets/d/14O4HzLVtn80Br4fFfA2hsBn-JlOJh1hY/edit?gid=177734308#gid=177734308)
+Archivo: [hoja compartida del grupo en Google Sheets](https://docs.google.com/spreadsheets/d/14O4HzLVtn80Br4fFfA2hsBn-JlOJh1hY/edit?gid=177734308#gid=177734308)
 
 | **Criterio** | **Puntaje (1 a 5)** |
 | --- | --- |
@@ -54,7 +54,7 @@ Se compararon tres oportunidades: A – Reclamos (13/20, riesgo 4), B – Valida
 
 ### 3. Arquitectura lógica
 
-Archivo: [Arquitectura lógica Calbuco.pdf](./2_arquitectura/Arquitectura%20l%C3%B3gica%20Calbuco.pdf)
+Archivo: [Arquitectura lógica Calbuco.pdf](./2_arquitectura/Arquitectura%20lo%CC%81gica%20Calbuco.pdf)
 
 Decisiones principales:
 
@@ -66,19 +66,19 @@ Decisiones principales:
 - **Tras un 200 OK:** los casos existentes reciben respuesta automática de estado; los nuevos se enrutan por tipo de reclamo al Departamento de Cuentas por Pagar (estado y registro de documentos) o al Departamento de Finanzas (diferencias de importe) y se registran en BD/ERP.
 - **Trazabilidad** hasta el registro de la resolución y la notificación final al proveedor, con reintentos y alertas si falla el registro o el envío.
 
-[![Arquitectura lógica Calbuco](./2_arquitectura/Arquitectura_logica_Calbuco.png)](./2_arquitectura/Arquitectura%20l%C3%B3gica%20Calbuco.pdf)
+[![Arquitectura lógica Calbuco](./2_arquitectura/Arquitectura_logica_Calbuco.png)](./2_arquitectura/Arquitectura%20lo%CC%81gica%20Calbuco.pdf)
 
 ### 4. Comparación Make y n8n
 
-Archivo: [Make_vs_n8n.docx](./3_comparacion/Make_vs_n8n.docx)
+Archivo: [`Make_vs_n8n.md`](./3_comparacion/Make_vs_n8n.md) · [Make_vs_n8n.docx](https://github.com/andriu-pruebas/Calbuco/blob/main/avance-1/3_comparacion/Make_vs_n8n.docx)
 
 **Recomendación:** n8n autoalojado en Docker, suponiendo que Calbuco cuenta con alguien de TI que mantenga el servidor (actualizaciones, respaldos y credenciales). Si no fuera así, convendría n8n Cloud.
 
 ### 5. Workflow de Calbuco
 
-Archivo: [Andrea_Vasquez_WorkflowCalbuco.json](./4_workflow/Andrea_Vasquez_WorkflowCalbuco.json).
+Archivo: [`Andrea_Vasquez_WorkflowCalbuco.json`](./4_workflow/Andrea_Vasquez_WorkflowCalbuco.json), revisado para que no contenga claves (sin `lab-key`).
 
-Evidencias del trabajo grupal (capturas de la entrega del Grupo 1) en [`4_workflow/`](./4_workflow/):
+Evidencias en [`4_workflow/`](./4_workflow/):
 
 - **01–02:** ejecución de la colección en Postman, **10 de 10 pruebas aprobadas** y 0 errores.
 - **03–07:** respuesta de cada documento de prueba:
@@ -87,7 +87,7 @@ Evidencias del trabajo grupal (capturas de la entrega del Grupo 1) en [`4_workfl
   - Documento corrupto → Contingencia ("Datos incompletos o proveedor no vigente")
   - Caso borde 500.000 → Aprobado (500.000 no supera el umbral)
   - Proveedor con límite de solicitudes (429) → Contingencia ("No se pudo consultar al proveedor")
-- **08:** prueba del reintento. En las pruebas grupales, cada envío con el proveedor P-500 suma 3 consultas GET en el registro de la API (4 → 7 → 10), lo que confirma que Retry On Fail funciona.
+- **08:** prueba del reintento. Cada envío con el proveedor P-500 suma 3 consultas GET en el registro de la API (4 → 7 → 10), lo que confirma que Retry On Fail funciona.
 - **09–11:** workflow publicado en n8n y ejecuciones por la ruta normal y por la ruta de falla de consulta.
 
 **Reflexión sobre los reintentos:** los errores 429 y 500 pueden ser transitorios, por lo que se recomienda aplicar reintentos controlados. Si el error 429 corresponde a una cuota agotada o el error 500 persiste, se debe registrar la incidencia y derivarla a revisión técnica. El error 401 requiere verificar y corregir las credenciales, mientras que el error 404 requiere revisar los antecedentes consultados. Reintentar sin corregir estas causas genera solicitudes innecesarias.
