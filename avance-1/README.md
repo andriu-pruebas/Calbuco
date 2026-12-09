@@ -1,48 +1,106 @@
-# Avance 1: Andrea Vásquez
+## Avance 1: **Andrea Vásquez**
+
+**Bootcamp Agentes IA · Skillnest / Banco de Chile · Proyecto integrador Calbuco, Caso D (Reclamos)**
+
+Grupo 1: Andrea Vásquez, Claudia Barahona, Makarena Ampuero y Wilson Navarrete
 
 ## Mi proceso
 
-Automatizar la recepción, clasificación y derivación de los reclamos de proveedores que llegan por correo al área de Adquisiciones de Calbuco, para que cada reclamo quede registrado y con un área responsable sin esperar un día hábil de gestión manual.
+Automatizar la recepción, clasificación y derivación de los reclamos de proveedores que llegan por correo al área de Adquisiciones de Distribuidora Calbuco, para que cada reclamo quede registrado y con un área responsable sin esperar un día hábil de gestión manual.
 
 ## Contenido de la entrega
 
-1. Análisis AS-IS y TO-BE (carpeta 1_analisis: ASIS-Calbuco.png y TO-BE CALBUCO versión automatizada.png). El AS-IS muestra el proceso manual actual: la analista lee cada correo, busca antecedentes en la planilla y reenvía el reclamo; toma 12 minutos por reclamo (180 al mes, 36 horas) y hasta 1 día hábil para asignar responsable. El TO-BE muestra el flujo automatizado en n8n: un motor de IA extrae y estructura los datos, se validan y filtran los correos que no son reclamos, se consulta BD/ERP para responder automáticamente el estado de casos existentes o registrar y enrutar casos nuevos hacia Cuentas por Pagar o Finanzas, según el tipo de reclamo, manteniendo a Adquisiciones como área receptora y responsable de gestionar información incompleta o ambigua. La intervención humana (HITL) queda acotada a datos incompletos, excepciones de consulta y la resolución del reclamo en el área correspondiente.
+| Carpeta | Archivo | Qué contiene |
+| --- | --- | --- |
+| `1_analisis/` | [ASIS-Calbuco.png](./1_analisis/ASIS-Calbuco.png) · [TO-BE CALBUCO versión automatizada.png](./1_analisis/TO-BE%20CALBUCO%20versio%CC%81n%20automatizada.png) | Mapas BPMN del proceso actual y del automatizado |
+| `1_analisis/` | [Matriz Priorización-final_Calbuco.xlsx](./1_analisis/Matriz%20Priorizaci%C3%B3n-final_Calbuco.xlsx) | Matriz de priorización, cálculo de ROI y payback, decisión y riesgos |
+| `2_arquitectura/` | [Arquitectura lógica Calbuco.pdf](./2_arquitectura/Arquitectura%20l%C3%B3gica%20Calbuco.pdf) | Diagrama de arquitectura lógica y su descripción |
+| `3_comparacion/` | [Make_vs_n8n.docx](./3_comparacion/Make_vs_n8n.docx) | Comparación Make y n8n con recomendación |
+| `4_workflow/` | [Andrea_Vasquez_WorkflowCalbuco.json](./4_workflow/Andrea_Vasquez_WorkflowCalbuco.json) + 11 capturas | Workflow de Calbuco y evidencias de prueba |
 
-   Enlaces: [AS-IS](https://drive.google.com/open?id=1ymFWFu-3Zo-5wN9FeN2u1f2zH7T2-EHy) · [TO-BE](https://drive.google.com/open?id=1d_QT5qSMPo5h-js-ceTtqZrYnW1qBDGS).
+### 1. Análisis AS-IS y TO-BE
 
-2. Matriz de priorización: hoja compartida del grupo. Se evaluaron tres oportunidades de automatización: Oportunidad A – Reclamos (Caso D) (13 de 20, riesgo 4 alto; ahorro neto estimado de $204.600/mes en escenario 80/20, payback de 4,6 meses y ROI a 12 meses de 158,4 %), Oportunidad B – Validación de Facturas y OC (12 de 20, riesgo 4 alto; ahorro neto de $184.333/mes, payback de 7,9 meses y ROI de 52,6 %) y Oportunidad C – Consultas de Estado de Pedidos (12 de 20, riesgo 2 bajo; ahorro neto de $119.000/mes, payback de 5,0 meses y ROI de 138,0 %). Se seleccionó la Oportunidad A (Reclamos) por obtener el mayor puntaje, el mejor retorno a 12 meses y el menor plazo de recuperación, mitigando el riesgo mediante validaciones, manejo de excepciones e intervención humana.
+El **AS-IS** muestra el proceso manual actual: la analista lee cada correo, busca antecedentes en la planilla y reenvía el reclamo. Toma 12 minutos por reclamo (180 al mes, 36 horas) y hasta 1 día hábil para asignar responsable.
 
-   [Hoja compartida del grupo](https://docs.google.com/spreadsheets/d/14O4HzLVtn80Br4fFfA2hsBn-JlOJh1hY/edit?gid=177734308#gid=177734308).
+El **TO-BE** muestra el flujo automatizado en n8n: un motor de IA extrae y estructura los datos, se validan y filtran los correos que no son reclamos, y se consulta la BD/ERP para responder automáticamente el estado de los casos existentes o registrar y enrutar los casos nuevos hacia Cuentas por Pagar (estado y registro de documentos) o Finanzas (diferencias de importe), según el tipo de reclamo. Adquisiciones se mantiene como área receptora y responsable de gestionar la información incompleta o ambigua. La intervención humana (HITL) queda acotada a datos incompletos, excepciones de consulta y la resolución del reclamo en el área correspondiente.
 
-3. Arquitectura lógica (carpeta 2_arquitectura: Arquitectura lógica Calbuco.pdf, con el diagrama y su descripción). Decisiones principales: disparo desde Gmail en n8n; motor de IA con temperatura 0 y base de conocimiento para extraer metadatos y adjuntos en JSON (con alerta a TI ante fallos de extracción); doble filtro previo de validación de datos (derivando incompletos a revisión manual HITL) y verificación de pertinencia (¿es un reclamo?, notificando y cerrando si no lo es); consulta a BD/ERP para verificar pre-existencia del caso; manejo centralizado de errores HTTP (401 alerta credencial TI, 404 sin match ERP, 429/500 reintentos controlados cuando corresponda y escalamiento ante fallas persistentes); diferenciación tras 200 OK entre casos existentes (consulta de antecedentes y respuesta automática de estado al proveedor) y casos nuevos; enrutamiento por tipo de reclamo hacia el Departamento de Cuentas por Pagar (estado y registro de documentos) o el Departamento de Finanzas (diferencias de importe), con registro en BD/ERP; y trazabilidad completa hasta el registro de la resolución en BD/ERP y notificación final al proveedor (con reintentos y alertas ante fallos de registro o envío).
+| **AS-IS** | **TO-BE** |
+| --- | --- |
+| [![AS-IS Calbuco](./1_analisis/ASIS-Calbuco.png)](./1_analisis/ASIS-Calbuco.png) | [![TO-BE Calbuco](./1_analisis/TO-BE%20CALBUCO%20versio%CC%81n%20automatizada.png)](./1_analisis/TO-BE%20CALBUCO%20versio%CC%81n%20automatizada.png) |
 
-4. Comparación Make y n8n (carpeta 3_comparacion: Make_vs_n8n.docx). Recomendación: n8n autoalojado en Docker, suponiendo que Calbuco cuenta con alguien de TI que mantenga el servidor.
+### 2. Matriz de priorización
 
-5. Workflow de Calbuco (carpeta 4_workflow): `Andrea_Vasquez_WorkflowCalbuco.json`, revisado para que no contenga claves (sin lab-key). Evidencias:
+Archivo: [Matriz Priorización-final_Calbuco.xlsx](./1_analisis/Matriz%20Priorizaci%C3%B3n-final_Calbuco.xlsx) · [hoja compartida del grupo en Google Sheets](https://docs.google.com/spreadsheets/d/14O4HzLVtn80Br4fFfA2hsBn-JlOJh1hY/edit?gid=177734308#gid=177734308)
 
-   - 01–02: ejecución de la colección en Postman, 10 de 10 pruebas aprobadas y 0 errores.
+| **Criterio** | **Puntaje (1 a 5)** |
+| --- | --- |
+| Factibilidad técnica | 3 |
+| Impacto operativo | 3 |
+| Retorno de la inversión | 4 |
+| Plazo de recuperación | 3 |
+| **Total (sin riesgo)** | **13 / 20** |
+| Riesgo del proceso (fuera de la suma) | 4 |
 
-   - 03–07: respuesta de cada documento de prueba: OC-9102 → Aprobado; Factura 4521 → Pendiente; Documento corrupto → Contingencia ("Datos incompletos o proveedor no vigente"); Caso borde 500.000 → Aprobado (500.000 no supera el umbral); Proveedor con límite de solicitudes (429) → Contingencia ("No se pudo consultar al proveedor").
+**Cálculo (escenario 80/20, cifras estimadas a partir del caso):**
 
-   - 08: prueba del reintento. Cada envío con el proveedor P-500 suma 3 consultas GET en el registro de la API (4 → 7 → 10), lo que confirma que Retry On Fail funciona.
+- Ahorro mensual neto: **$204.600**
+- Inversión estimada: **$950.000**
+- Payback: 950.000 ÷ 204.600 = **4,6 meses**
+- ROI a 12 meses: (204.600 × 12 − 950.000) ÷ 950.000 = **158,4 %**
 
-   - 09–11: workflow publicado en n8n y ejecuciones por la ruta normal y por la ruta de falla de consulta.
+Se compararon tres oportunidades: A – Reclamos (13/20, riesgo 4), B – Validación de facturas y OC (12/20, riesgo 4) y C – Consultas de estado de pedidos (12/20, riesgo 2). Se eligió **A** por su mayor puntaje, mejor ROI a 12 meses y menor plazo de recuperación.
 
-   Reflexión sobre los reintentos: Los errores 429 y 500 pueden ser transitorios, por lo que se recomienda aplicar reintentos controlados. Si el error 429 corresponde a una cuota agotada o el error 500 persiste, se debe registrar la incidencia y derivarla a revisión técnica. El error 401 requiere verificar y corregir las credenciales, mientras que el error 404 requiere revisar los antecedentes consultados. Reintentar sin corregir estas causas genera solicitudes innecesarias.
+**Riesgo 4:** el proceso trata datos de proveedores y diferencias de importe, por lo que las decisiones sobre ajustes de importes, la aceptación o el rechazo del reclamo y su resolución quedan siempre a cargo de una persona del área responsable.
+
+### 3. Arquitectura lógica
+
+Archivo: [Arquitectura lógica Calbuco.pdf](./2_arquitectura/Arquitectura%20l%C3%B3gica%20Calbuco.pdf)
+
+Decisiones principales:
+
+- **Disparador:** correo nuevo en Gmail (trigger de n8n).
+- **Motor de IA** con temperatura 0 y base de conocimiento: extrae metadatos y adjuntos en JSON, con alerta a TI si falla la extracción.
+- **Doble filtro previo:** validación de datos (los incompletos van a revisión manual HITL) y verificación de pertinencia (si no es un reclamo, se notifica y se cierra).
+- **Consulta a BD/ERP** para saber si el caso ya existe.
+- **Rutas de falla HTTP:** 401 → alerta de credencial a TI; 404 → sin coincidencia en el ERP; 429 y 500 → reintentos controlados cuando corresponda y escalamiento ante fallas persistentes.
+- **Tras un 200 OK:** los casos existentes reciben respuesta automática de estado; los nuevos se enrutan por tipo de reclamo al Departamento de Cuentas por Pagar (estado y registro de documentos) o al Departamento de Finanzas (diferencias de importe) y se registran en BD/ERP.
+- **Trazabilidad** hasta el registro de la resolución y la notificación final al proveedor, con reintentos y alertas si falla el registro o el envío.
+
+[![Arquitectura lógica Calbuco](./2_arquitectura/Arquitectura_logica_Calbuco.png)](./2_arquitectura/Arquitectura%20l%C3%B3gica%20Calbuco.pdf)
+
+### 4. Comparación Make y n8n
+
+Archivo: [Make_vs_n8n.docx](./3_comparacion/Make_vs_n8n.docx)
+
+**Recomendación:** n8n autoalojado en Docker, suponiendo que Calbuco cuenta con alguien de TI que mantenga el servidor (actualizaciones, respaldos y credenciales). Si no fuera así, convendría n8n Cloud.
+
+### 5. Workflow de Calbuco
+
+Archivo: [Andrea_Vasquez_WorkflowCalbuco.json](./4_workflow/Andrea_Vasquez_WorkflowCalbuco.json).
+
+Evidencias del trabajo grupal (capturas de la entrega del Grupo 1) en [`4_workflow/`](./4_workflow/):
+
+- **01–02:** ejecución de la colección en Postman, **10 de 10 pruebas aprobadas** y 0 errores.
+- **03–07:** respuesta de cada documento de prueba:
+  - OC-9102 → Aprobado
+  - Factura 4521 → Pendiente
+  - Documento corrupto → Contingencia ("Datos incompletos o proveedor no vigente")
+  - Caso borde 500.000 → Aprobado (500.000 no supera el umbral)
+  - Proveedor con límite de solicitudes (429) → Contingencia ("No se pudo consultar al proveedor")
+- **08:** prueba del reintento. En las pruebas grupales, cada envío con el proveedor P-500 suma 3 consultas GET en el registro de la API (4 → 7 → 10), lo que confirma que Retry On Fail funciona.
+- **09–11:** workflow publicado en n8n y ejecuciones por la ruta normal y por la ruta de falla de consulta.
+
+**Reflexión sobre los reintentos:** los errores 429 y 500 pueden ser transitorios, por lo que se recomienda aplicar reintentos controlados. Si el error 429 corresponde a una cuota agotada o el error 500 persiste, se debe registrar la incidencia y derivarla a revisión técnica. El error 401 requiere verificar y corregir las credenciales, mientras que el error 404 requiere revisar los antecedentes consultados. Reintentar sin corregir estas causas genera solicitudes innecesarias.
 
 ## Cómo probar el workflow
 
-1. En la carpeta laboratorio-calbuco, iniciar los servicios con docker compose up -d, revisar con docker compose ps que api-lab, n8n y postgres estén arriba, y abrir n8n en http://localhost:5690.
-
-2. Importar el JSON (Workflows → Import from File), crear una credencial Header Auth con la clave del laboratorio (la credencial no viaja en el JSON), asignarla al nodo "Consultar proveedor" y publicar el workflow.
-
-3. En Postman, importar la colección laboratorio-calbuco.postman_collection.json y ejecutarla con el Runner (o enviar cada documento al webhook /webhook/calbuco-documento); deben aprobarse las 10 pruebas.
+1. En la carpeta `laboratorio-calbuco`, inicia los servicios con `docker compose up -d`, revisa con `docker compose ps` que `api-lab`, `n8n` y `postgres` estén arriba y abre n8n en `http://localhost:5690`.
+2. Importa el JSON (**Workflows → Import from File**), crea una credencial **Header Auth** con la clave del laboratorio (la credencial no viaja en el JSON), asígnala al nodo "Consultar proveedor" y publica el workflow.
+3. En Postman, importa la colección `laboratorio-calbuco.postman_collection.json` y ejecútala con el Runner (o envía cada documento al webhook `/webhook/calbuco-documento`). Deben aprobarse las 10 pruebas.
 
 ## Adaptación a mi proyecto
 
-El workflow de Calbuco sigue el patrón recibir, consultar, decidir y responder, que reutilizaremos en el proyecto de reclamos. El webhook será reemplazado por un disparador de Gmail y un motor de IA extraerá, clasificará y estructurará los datos en JSON. Se mantendrá la validación de datos, incorporando un filtro para derivar los correos que no correspondan a reclamos, y la consulta externa mediante la API del ERP y la base de datos, reemplazando la regla de aprobación por monto por reglas de clasificación y derivación según el tipo de reclamo. Los errores 401 se derivarán a TI, los 404 a revisión de antecedentes y los 429/500 tendrán reintentos controlados cuando corresponda y escalamiento si persisten.
-
-Los casos existentes permitirán consultar y responder su estado automáticamente, mientras que los nuevos serán registrados y derivados a Cuentas por Pagar (estado y registro de documentos) o Finanzas (diferencias de importe). Adquisiciones mantendrá la responsabilidad de gestionar información incompleta o ambigua. Las decisiones sobre ajustes de importes, aceptación o rechazo de reclamos y su resolución definitiva permanecerán bajo responsabilidad humana.
+El workflow de Calbuco sigue el patrón recibir, consultar, decidir y responder, que reutilizaremos en el proyecto de reclamos. El webhook será reemplazado por un disparador de Gmail, y un motor de IA extraerá, clasificará y estructurará los datos en JSON. Se mantendrán la validación de datos, con un filtro adicional para derivar los correos que no son reclamos, y la consulta externa mediante la API del ERP y la base de datos; la regla de aprobación por monto se reemplaza por reglas de clasificación y derivación según el tipo de reclamo. Los errores 401 se derivarán a TI, los 404 a revisión de antecedentes y los 429/500 tendrán reintentos controlados cuando corresponda y escalamiento si persisten. Los casos existentes recibirán su estado automáticamente, y los nuevos se registrarán y derivarán a Cuentas por Pagar (estado y registro de documentos) o Finanzas (diferencias de importe). Adquisiciones mantendrá la responsabilidad de gestionar la información incompleta o ambigua. Las decisiones sobre ajustes de importes, la aceptación o el rechazo de los reclamos y su resolución definitiva quedarán siempre en manos de una persona.
 
 ## Qué no pude completar
 
